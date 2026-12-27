@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zippto | Business Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#202b3c;font-family:Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid #e5e9f0;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.5px}
+.brand span{color:#4775d1}
+.tag{font-size:11px;color:#65738a;background:#eef2f8;padding:7px 10px;border-radius:5px}
+main{max-width:1200px;margin:auto;padding:28px 5%}
+.top{display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap}
+h1{font-size:27px;margin:0 0 7px}
+.sub{font-size:13px;color:#778397}
+.period{font-size:12px;color:#52627a;background:white;border:1px solid #e2e7ef;padding:10px 13px;border-radius:6px}
+.section{font-size:15px;font-weight:700;margin:28px 0 13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:13px}
+.card,.panel{background:#fff;border:1px solid #e6eaf0;border-radius:9px;padding:18px;box-shadow:0 2px 8px #172b4d08}
+.card small{font-size:11px;color:#78859a}
+.value{font-size:25px;font-weight:700;margin:12px 0 7px;letter-spacing:-.5px}
+.note{font-size:11px;color:#8a96a8}
+.red{color:#d94c55}.green{color:#188b68}.blue{color:#4775d1}
+.columns{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+.panel h3{font-size:14px;margin:0 0 5px}
+.panel p{font-size:11px;color:#8590a2;margin:0 0 15px}
+.chart{height:245px;position:relative}
+select{padding:9px;border:1px solid #dce2eb;border-radius:6px;background:#fff;color:#334155}
+.cityhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:15px}
+.insight{border-left:3px solid #4775d1;padding:12px 14px;background:#f7f9fc;margin:10px 0;border-radius:3px;font-size:12px;line-height:1.6}
+.insight strong{display:block;margin-bottom:3px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #edf0f4}
+th{color:#78859a;font-size:10px;text-transform:uppercase}
+footer{text-align:center;color:#9aa4b3;font-size:11px;padding:30px}
+@media(max-width:700px){.columns{grid-template-columns:1fr}h1{font-size:23px}.chart{height:220px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">ZIP<span>••</span>TO <span> / INSIGHTS</span></div>
+<div class="tag">BUSINESS INTELLIGENCE</div>
+</header>
+<main>
+<div class="top">
+<div>
+<h1>Performance Overview</h1>
+<div class="sub">Night Owl delivery operations | Executive analytics</div>
+</div>
+<div class="period">Analysis period: 28 Sep – 22 Nov 2026</div>
+</div>
+
+<div class="section">Key performance indicators</div>
+<div class="grid">
+<div class="card"><small>TOTAL DELIVERED ORDERS</small><div class="value">316,981</div><div class="note">Clean delivered orders</div></div>
+<div class="card"><small>NIGHT ORDER SHARE</small><div class="value blue">16.89%</div><div class="note">Of eligible orders</div></div>
+<div class="card"><small>NIGHT AVERAGE ORDER VALUE</small><div class="value">₹475.08</div><div class="note">Day AOV: ₹575.30</div></div>
+<div class="card"><small>NIGHT CONTRIBUTION / ORDER</small><div class="value red">−₹24.36</div><div class="note">Negative unit economics</div></div>
+<div class="card"><small>DAY CONTRIBUTION / ORDER</small><div class="value green">₹94.88</div><div class="note">Positive unit economics</div></div>
+</div>
+
+<div class="section">Revenue and order economics</div>
+<div class="columns">
+<div class="panel">
+<h3>City-wise net GMV</h3>
+<p>Net gross merchandise value by city</p>
+<div class="chart"><canvas id="gmv"></canvas></div>
+</div>
+<div class="panel">
+<h3>Day vs Night contribution</h3>
+<p>Contribution per delivered order (₹)</p>
+<div class="chart"><canvas id="profit"></canvas></div>
+</div>
+</div>
+
+<div class="section">Operational performance</div>
+<div class="columns">
+<div class="panel">
+<h3>On-time delivery rate</h3>
+<p>Comparison between day and night operations</p>
+<div class="chart"><canvas id="delivery"></canvas></div>
+</div>
+<div class="panel">
+<h3>Free-delivery experiment</h3>
+<p>Orders per user in experiment groups</p>
+<div class="chart"><canvas id="experiment"></canvas></div>
+<div class="note">Observed lift: +14.85% (descriptive, not proof of causation)</div>
+</div>
+</div>
+
+<div class="section">City performance explorer</div>
+<div class="panel">
+<div class="cityhead">
+<div><h3>Net GMV by city</h3><p>Select a city to inspect its result</p></div>
+<select id="city" onchange="cityUpdate()">
+<option value="Bengaluru">Bengaluru</option>
+<option value="Mumbai">Mumbai</option>
+<option value="Gurugram">Gurugram</option>
+<option value="Hyderabad">Hyderabad</option>
+</select>
+</div>
+<div class="grid">
+<div class="card"><small>SELECTED CITY</small><div class="value" id="cityName">Bengaluru</div></div>
+<div class="card"><small>NET GMV</small><div class="value blue" id="cityGMV">₹3.21 Cr</div></div>
+<div class="card"><small>NIGHT CONTRIBUTION</small><div class="value" id="cityProfit">See city analysis</div></div>
+</div>
+</div>
+
+<div class="section">Executive observations</div>
+<div class="panel">
+<div class="insight"><strong>01 / Profitability</strong>Night operations lose ₹24.36 per order, while day operations generate ₹94.88.</div>
+<div class="insight"><strong>02 / Customer spending</strong>Night AOV is lower than day AOV, indicating weaker average order value.</div>
+<div class="insight"><strong>03 / Delivery performance</strong>Night on-time delivery is 80.31%, compared with 66.58% during the day.</div>
+<div class="insight"><strong>04 / City priority</strong>Hyderabad records the weakest night contribution at −₹54.67 per order.</div>
+<div class="insight"><strong>05 / Experiment</strong>The free-delivery group recorded 14.85% higher orders per user than control. Further validation is needed.</div>
+</div>
+
+<div class="section">Management recommendations</div>
+<div class="panel">
+<table>
+<thead><tr><th>Priority</th><th>Recommended action</th></tr></thead>
+<tbody>
+<tr><td>High</td><td>Improve night-time unit economics before expansion.</td></tr>
+<tr><td>High</td><td>Review Hyderabad night delivery costs and operating model.</td></tr>
+<tr><td>Medium</td><td>Run targeted city pilots in Bengaluru and Mumbai.</td></tr>
+<tr><td>Medium</td><td>Validate free-delivery experiment results before scaling.</td></tr>
+</tbody>
+</table>
+</div>
+</main>
+<footer>ZIPTO NIGHT OWL · DATA ANALYTICS PROJECT · DATA ANALYST / GEN AI</footer>
+
+<script>
+Chart.defaults.font.family='Arial';
+Chart.defaults.color='#778397';
+Chart.defaults.plugins.legend.display=false;
+new Chart(document.getElementById('gmv'),{
+type:'bar',
+data:{labels:['Bengaluru','Mumbai','Gurugram','Hyderabad'],datasets:[{data:[32.12,29.16,17.02,16.82],backgroundColor:'#5279ca',borderRadius:5,barThickness:25}]},
+options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{tooltip:{callbacks:{label:c=>'₹'+c.raw+' lakh?'}}},scales:{x:{grid:{color:'#edf0f4'},title:{display:true,text:'Net GMV (₹ million)'}},y:{grid:{display:false}}}}
+});
+new Chart(document.getElementById('profit'),{
+type:'bar',
+data:{labels:['Night','Day'],datasets:[{data:[-24.36,94.88],backgroundColor:['#d95d65','#279b78'],borderRadius:5}]},
+options:{responsive:true,maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:{grid:{color:'#edf0f4'}}}}
+});
+new Chart(document.getElementById('delivery'),{
+type:'bar',
+data:{labels:['Night','Day'],datasets:[{data:[80.31,66.58],backgroundColor:['#5279ca','#9aabd0'],borderRadius:5}]},
+options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:0,max:100,grid:{color:'#edf0f4'},ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}
+});
+new Chart(document.getElementById('experiment'),{
+type:'bar',
+data:{labels:['Control','Free delivery'],datasets:[{data:[0.6501,0.7467],backgroundColor:['#aab7cc','#5279ca'],borderRadius:5}]},
+options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,grid:{color:'#edf0f4'}},x:{grid:{display:false}}}}
+});
+const cities={
+Bengaluru:{gmv:'₹3.21 Cr',profit:'Not available'},
+Mumbai:{gmv:'₹2.92 Cr',profit:'Not available'},
+Gurugram:{gmv:'₹1.70 Cr',profit:'Not available'},
+Hyderabad:{gmv:'₹1.68 Cr',profit:'−₹54.67 / order'}
+};
+function cityUpdate(){
+let c=document.getElementById('city').value;
+document.getElementById('cityName').textContent=c;
+document.getElementById('cityGMV').textContent=cities[c].gmv;
+document.getElementById('cityProfit').textContent=cities[c].profit;
+}
+</script>
+</body>
+</html>
